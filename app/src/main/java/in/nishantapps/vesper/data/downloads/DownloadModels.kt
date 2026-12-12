@@ -45,7 +45,8 @@ internal data class DownloadTask(
     val paused:Boolean=false,
     val wifiHold:Boolean=false,
     val attempts:Int=0,
-    val madeAt:Long=0L
+    val madeAt:Long=0L,
+    val flacQuality:String?=null
 ) {
     val remoteVideoId:String? get()=uri.takeIf{scope!=null}?.removePrefix("yt-track-")?.takeIf{REMOTE_TRACK_ID.matches(it)}
     val key:String get()=downloadKey(uri,scope)
@@ -81,7 +82,7 @@ internal object DownloadTaskCodec {
             .put("error",t.error).put("trigger",t.trigger.name).put("collection",t.collection)
             .put("collectionTitle",t.collectionTitle).put("trackId",t.trackId).put("seconds",t.seconds)
             .put("bytesTotal",t.bytesTotal).put("bytesDone",t.bytesDone).put("validator",t.validator)
-            .put("paused",t.paused).put("wifiHold",t.wifiHold).put("attempts",t.attempts).put("madeAt",t.madeAt))
+            .put("paused",t.paused).put("wifiHold",t.wifiHold).put("attempts",t.attempts).put("madeAt",t.madeAt).put("flacQuality",t.flacQuality))
     }}.toString()
 
     fun decode(raw:String?):List<DownloadTask> = runCatching {
@@ -102,7 +103,7 @@ internal object DownloadTaskCodec {
                 bytesTotal=o.optLong("bytesTotal",-1).takeIf{it>=0},bytesDone=o.optLong("bytesDone",0).coerceAtLeast(0),
                 validator=opt("validator"),paused=o.optBoolean("paused",false),
                 wifiHold=o.optBoolean("wifiHold",false),attempts=o.optInt("attempts",0).coerceIn(0,99),
-                madeAt=o.optLong("madeAt",0).coerceAtLeast(0))
+                madeAt=o.optLong("madeAt",0).coerceAtLeast(0),flacQuality=opt("flacQuality"))
         }.getOrNull() }.distinctBy{it.id}
     }.getOrDefault(emptyList())
 }

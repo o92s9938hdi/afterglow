@@ -21,3 +21,6 @@ keystore.properties
 signing.properties
 release-assets/
 *.patch
+
+# Installed from the checksum-pinned FLACidal release
+/app/src/main/jniLibs/*/libflacidal.so

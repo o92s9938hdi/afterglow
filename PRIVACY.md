@@ -53,3 +53,9 @@ There is no Vesper advertising SDK or custom production analytics reporter in th
 For general privacy questions, use the repository's issue tracker without posting personal data. Report sensitive issues privately as described in [SECURITY.md](SECURITY.md).
 
 This policy must be kept in sync with changes to data handling. Before public distribution, the maintainer must review it, provide an appropriate privacy contact and publish it at a stable public URL if required by the distribution channel.
+
+### Optional FLACidal integration
+
+Search Tidal sends the submitted song or artist query to the native core and its providers. Submitting a Tidal track link in Download audio passes its numeric ID to a third-party native core. The core can contact provider and relay servers, exposing network information and the requested recording to them. Vesper does not pass YouTube credentials to this interface. This native code runs with the app's permissions and its internal network and retention behavior has not been audited. Avoid using the integration if you do not trust the binary or relay operators.
+
+The optional Tidal switch in Search sends search text (including partial queries after a typing pause) to the same providers. It stays on until switched off. Tapping a Tidal result starts a separate network transfer that may fetch the entire track, even when playback is paused. It uses the private cache, not the Downloads library or its Wi-Fi-only setting.

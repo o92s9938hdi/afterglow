@@ -88,7 +88,7 @@ internal class LastPlaybackStore(private val context: Context) {
 internal fun playbackItem(context: Context, record: Record, track: Track): MediaItem? {
     val remote=track.isRemoteTrack
     val uri=if(remote) track.remoteMediaUri() ?: return null
-        else Uri.parse(track.uri).takeIf { it.scheme=="content" || it.scheme=="file" } ?: return null
+        else Uri.parse(track.uri).takeIf { it.scheme=="content" || it.scheme=="file" || it.scheme=="vesper-flac" } ?: return null
     val origin=track.queueOrigin(record)
     val artwork=track.artUri ?: origin.artUri
     val extras=Bundle().apply {
@@ -130,7 +130,7 @@ internal fun playbackFromItems(items:List<MediaItem>,activeId:String,position:Lo
         val uri=if(remote) {
             if(!video.matches(Regex("[A-Za-z0-9_-]{11}"))) return null
             "https://music.youtube.com/watch?v=$video"
-        } else item.localConfiguration?.uri?.takeIf { it.scheme=="content" || it.scheme=="file" }?.toString() ?: return null
+        } else item.localConfiguration?.uri?.takeIf { it.scheme=="content" || it.scheme=="file" || it.scheme=="vesper-flac" }?.toString() ?: return null
         val kind=if(remote) runCatching { YouTubeKind.valueOf(extra?.getString("vesper.kind").orEmpty()) }
             .getOrDefault(YouTubeKind.SONG) else null
         val title=md.title?.toString() ?: "Track"

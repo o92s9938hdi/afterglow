@@ -67,6 +67,10 @@ internal class RemoteMediaSourceFactory(
         local.setLoadErrorHandlingPolicy(policy)
     }
     override fun createMediaSource(item: MediaItem): MediaSource {
+        if (item.localConfiguration?.uri?.scheme == "vesper-flac") {
+            return ProgressiveMediaSource.Factory(DataSource.Factory { TidalDataSource(context) })
+                .setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(0)).createMediaSource(item)
+        }
         if (item.localConfiguration?.uri?.scheme != "vesper-yt") return local.createMediaSource(item)
         // Keep the original MediaItem identity and account scope in the playlist.
         // The composite source resolves the local file at preparation time, including restored queues.

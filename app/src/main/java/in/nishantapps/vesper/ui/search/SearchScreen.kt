@@ -6,6 +6,13 @@ import `in`.nishantapps.vesper.data.catalog.*
 import `in`.nishantapps.vesper.ui.components.*
 import `in`.nishantapps.vesper.ui.home.*
 
+import `in`.nishantapps.vesper.data.downloads.Flacidal
+import `in`.nishantapps.vesper.data.downloads.TidalHit
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -57,6 +64,22 @@ internal fun localSearchMatches(records:List<Record>,query:String):List<Record> 
 internal fun SearchScreen(m:RoomModel,scroll:LazyListState,bottomClearance:Dp,topClearance:Dp) {
     val query=m.searchInput
     val tab=m.searchTab
+    val context=LocalContext.current.applicationContext
+    val prefs=remember(context){context.getSharedPreferences("tidal_search",0)}
+    var enabled by remember{mutableStateOf(prefs.getBoolean("enabled",false))}
+    val showTidal=enabled && query.isNotBlank() && (tab==5 || tab==3)
+    var hits by remember(showTidal,query){mutableStateOf(emptyList<TidalHit>())}
+    var status by remember(showTidal,query){mutableStateOf("Searching Tidal…")}
+    LaunchedEffect(showTidal,query) {
+        if(!showTidal)return@LaunchedEffect
+        delay(550)
+        try {
+            hits=withContext(Dispatchers.IO){Flacidal.search(context,query)}
+            status=if(hits.isEmpty())"No Tidal matches" else "Tap to play · FLAC requested"
+        } catch(e:CancellationException){throw e}
+        catch(e:LinkageError){status="FLACidal library missing or incompatible"}
+        catch(e:Exception){status="Tidal search unavailable"}
+    }
     val blank=query.isBlank()
     var retry by remember { mutableIntStateOf(0) }
     var handledRetry by remember { mutableIntStateOf(0) }
@@ -194,6 +217,33 @@ internal fun SearchScreen(m:RoomModel,scroll:LazyListState,bottomClearance:Dp,to
                 }
                 items(suggestions.records.distinctBy { it.id }.take(3),key={"suggest-record:"+it.id}) { record ->
                     SearchResultRow(record,m=m){open(record)}
+                }
+            }
+            if(!blank && (tab==5 || tab==3)) {
+                item("tidal-header") {
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f).padding(end=8.dp)) {
+                            Text("Tidal · Lossless",color=Ink,fontWeight=FontWeight.SemiBold)
+                            Text(if(enabled)status else "Also send searches to FLACidal providers",color=Muted,fontSize=12.sp)
+                        }
+                        Switch(checked=enabled,onCheckedChange={enabled=it;prefs.edit().putBoolean("enabled",it).apply()})
+                    }
+                }
+                if(showTidal && hits.isNotEmpty())item("tidal-tracks") {
+                    LazyRow(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                        items(hits,key={it.id}) { hit ->
+                            Column(Modifier.width(250.dp).glass(18).clickable {
+                                focus.clearFocus();keyboard?.hide();m.rememberSearch(query)
+                                val key="tidal-track-${hit.id}"
+                                val song=Track(hit.title,hit.seconds.coerceAtLeast(0),"vesper-flac://${hit.id}/audio.flac",key,artist=hit.artist)
+                                m.play(Record(key,hit.title,hit.artist,Source.LOCAL,"Tidal",tracks=listOf(song)))
+                            }.padding(14.dp)) {
+                                Text(hit.title,color=Ink,maxLines=1,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.SemiBold)
+                                Text(hit.artist,color=Muted,maxLines=1,overflow=TextOverflow.Ellipsis)
+                                Text(hit.url,color=Accent,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
                 }
             }
             if(local.isNotEmpty()) {

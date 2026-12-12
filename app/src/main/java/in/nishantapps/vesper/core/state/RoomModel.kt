@@ -1821,7 +1821,14 @@ class RoomModel(private val app: Application) : AndroidViewModel(app) {
     internal fun cancelDownload(){downloadProgress?.taskId?.let{DownloadQueue.cancel(app,it)}}
 
     // ---- Starting downloads ------------------------------------------------
-    internal fun downloadAudio(url:String) {
+    internal fun downloadAudio(url:String,flacQuality:String="HI_RES") {
+        tidalTrackId(url)?.let { id ->
+            val task=DownloadTask(UUID.randomUUID().toString(),"Tidal $id · $flacQuality","",
+                "https://tidal.com/browse/track/$id",null,null,DownloadQuality.HIGH,null,
+                trigger=DownloadTrigger.LINK,flacQuality=flacQuality)
+            if(!DownloadQueue.enqueue(app,task))downloadError="Already in the download queue"
+            return
+        }
         if(directAudioUri(url)==null && !isHlsManifestUrl(url)) {
             downloadError="Enter a direct HTTPS audio file or HLS playlist URL."
             return

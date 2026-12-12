@@ -4,6 +4,14 @@ Notable user-facing changes to Vesper are recorded here. Versions follow the app
 
 ## [Unreleased]
 
+## [0.1.2] — 2026-12-12
+
+### Security · Dependency maintenance
+- Updated Android Gradle Plugin to 9.5.3 and patched vulnerable build-classpath dependencies: Guava, Bouncy Castle, jose4j, JDOM2, Commons Lang and Apache HttpClient.
+- Updated the Android Guava dependency and the unit-test JSON-java dependency to patched versions.
+- Enabled weekly GitHub Actions dependency updates alongside Gradle updates.
+- No changes to playback, streaming, downloads, authentication or UI logic.
+
 ## [0.1.1] — 2026-12-11
 
 ### New · Playback

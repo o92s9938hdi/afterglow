@@ -281,10 +281,7 @@ class DownloadService:Service() {
                     bytesTotal=total ?: it.bytesTotal)}
             }
             val result=withContext(Dispatchers.IO) {
-                val tidalId=tidalTrackId(task.uri)
                 val transferResult=when {
-                    tidalId!=null && task.flacQuality!=null && task.trigger==DownloadTrigger.LINK -> Flacidal.save(this@DownloadService,store,tidalId,
-                        task.flacQuality,savedId,report)
                     task.scope!=null -> saveCatalog(store,task,savedId,resumeFrom,report,onValidator)
                     task.uri.startsWith("content://") || task.uri.startsWith("file://") ->
                         store.copy(Uri.parse(task.uri),task.title,savedId,report)

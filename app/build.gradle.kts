@@ -12,7 +12,6 @@ android {
         versionCode = 3
         versionName = "0.1.2"
     }
-    packaging { jniLibs.keepDebugSymbols.add("**/libflacidal.so") }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -29,8 +28,6 @@ dependencies {
             because("CVE-2026-102554")
         }
     }
-
-    implementation("net.java.dev.jna:jna:5.17.0@aar")
     implementation("com.github.MetrolistGroup.innertubex:innertubex:v0.13.2")
     implementation(libs.ktor.client.okhttp)
     implementation(libs.ktor.client.content.negotiation)

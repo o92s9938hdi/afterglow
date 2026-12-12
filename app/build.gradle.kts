@@ -49,7 +49,7 @@ dependencies {
     implementation("androidx.palette:palette-ktx:1.0.0")
     implementation("org.brotli:dec:0.1.2")
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20260719")
+    testImplementation("org.json:json:20260814")
 }
 
 
